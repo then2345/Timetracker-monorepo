@@ -1,4 +1,3 @@
-// App.jsx - Bước 5: thêm trang Thống kê (Dashboard)
 import { BrowserRouter, Routes, Route, Navigate, Outlet, NavLink, useNavigate } from 'react-router-dom'
 import { AuthProvider, useAuth } from './context/AuthContext.jsx'
 import LoginPage from './pages/LoginPage.jsx'
@@ -6,6 +5,7 @@ import SignupPage from './pages/SignupPage.jsx'
 import TimerPage from './pages/TimerPage.jsx'
 import TasksPage from './pages/TasksPage.jsx'
 import DashboardPage from './pages/DashboardPage.jsx'
+import CalendarPage from './pages/CalendarPage.jsx'
 
 function ProtectedRoute() {
   const { user, loading } = useAuth()
@@ -26,6 +26,7 @@ function AppLayout() {
           <NavItem to="/">Bảng giờ</NavItem>
           <NavItem to="/tasks">Công việc</NavItem>
           <NavItem to="/dashboard">Thống kê</NavItem>
+          <NavItem to="/calendar">Lịch</NavItem>
         </div>
         <div style={{ borderTop: '1px solid #DEE2E6', paddingTop: '1rem' }}>
           <span style={{ fontSize: '0.875rem', color: '#6C757D' }}>{user?.name}</span>
@@ -51,6 +52,7 @@ export default function App() {
           <Route index element={<TimerPage />} />
           <Route path="tasks" element={<TasksPage />} />
           <Route path="dashboard" element={<DashboardPage />} />
+          <Route path="calendar" element={<CalendarPage />} />
         </Route>
       </Routes>
     </AuthProvider></BrowserRouter>

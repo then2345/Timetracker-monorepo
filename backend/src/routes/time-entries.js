@@ -1,20 +1,3 @@
-// ============================================================
-// ROUTES/TIME-ENTRIES.JS - Các route quản lý GHI NHẬN THỜI GIAN
-// ============================================================
-//
-// File này là TRÁI TIM của ứng dụng time-tracker.
-// Xử lý việc: bắt đầu đếm giờ, dừng đếm giờ, xem thống kê.
-//
-// CÁC ROUTE:
-//   GET    /api/time-entries          - Xem danh sách ghi nhận theo ngày
-//   GET    /api/time-entries/stats    - Xem thống kê (tổng thời gian, theo task, theo ngày)
-//   POST   /api/time-entries          - Bắt đầu đếm giờ (tạo bản ghi mới)
-//   PUT    /api/time-entries/:id      - Dừng đếm giờ / cập nhật bản ghi
-//   DELETE /api/time-entries/:id      - Xóa bản ghi
-//
-// Tất cả route đều yêu cầu đăng nhập (authMiddleware).
-// ============================================================
-
 import { Router } from 'express'
 import { authMiddleware } from '../middleware/auth.js'
 import pool from '../config/db.js'

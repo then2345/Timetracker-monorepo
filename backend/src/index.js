@@ -4,10 +4,10 @@ import helmet from 'helmet'
 import dotenv from 'dotenv'
 import { fileURLToPath } from 'url'
 import path from 'path'
-
 import authRoutes from './routes/auth.js'
 import taskRoutes from './routes/tasks.js'
 import timeEntryRoutes from './routes/time-entries.js'
+import scheduledTaskRoutes from './routes/scheduled-tasks.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 dotenv.config({ path: path.resolve(__dirname, '../../.env') })
@@ -24,6 +24,7 @@ app.get('/api/health', (req, res) => res.json({ status: 'ok' }))
 app.use('/api/auth', authRoutes)
 app.use('/api/tasks', taskRoutes)
 app.use('/api/time-entries', timeEntryRoutes)
+app.use('/api/scheduled-tasks', scheduledTaskRoutes)
 
 app.use((err, req, res, next) => {
   console.error(err.stack)
