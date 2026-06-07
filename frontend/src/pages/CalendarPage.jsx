@@ -24,14 +24,14 @@ export default function CalendarPage() {
   const [selectedDate, setSelectedDate] = useState(null)  
 
   const [entries, setEntries] = useState([])       
-  const [scheduled, setScheduled] = useState([])  
-  const [tasks, setTasks] = useState([])           
+  const [scheduled, setScheduled] = useState([])    
+  const [tasks, setTasks] = useState([])            
   const [loading, setLoading] = useState(false)
   const [showScheduleForm, setShowScheduleForm] = useState(false)
 
   const [formTaskId, setFormTaskId] = useState('')         
   const [formStartTime, setFormStartTime] = useState('09:00') 
-  const [formDuration, setFormDuration] = useState(60)     
+  const [formDuration, setFormDuration] = useState(60)    
   const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
@@ -68,8 +68,14 @@ export default function CalendarPage() {
     () => groupByDate(entries, e => e.date),
     [entries],
   )
+  
   const scheduledByDate = useMemo(
-    () => groupByDate(scheduled, s => s.date),
+    () => groupByDate(scheduled, s => {
+      if (!s.scheduled_date) return '';
+      return typeof s.scheduled_date === 'string' 
+        ? s.scheduled_date.slice(0, 10) 
+        : new Date(s.scheduled_date).toISOString().slice(0, 10);
+    }),
     [scheduled],
   )
 
@@ -110,11 +116,10 @@ export default function CalendarPage() {
   async function handleToggleComplete(item) {
     try {
       const updated = await scheduledTask.update(token, item.id, {
-        completed: !item.completed,
+        is_completed: !item.is_completed, 
       })
       setScheduled(prev => prev.map(s => (s.id === item.id ? { ...s, ...updated } : s)))
     } catch {
-
     }
   }
 
@@ -133,20 +138,25 @@ export default function CalendarPage() {
     setSubmitting(true)
     try {
       const [hours, minutes] = formStartTime.split(':').map(Number)
-      const startDateTime = `${selectedDate} ${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:00`
+      
+      const timeOnly = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:00`
+      
       await scheduledTask.create(token, {
-        task_id: formTaskId,
-        date: selectedDate,
-        start_time: startDateTime,
-        estimated_duration: formDuration,
+        task_id: Number(formTaskId),           
+        scheduled_date: selectedDate,          
+        start_time: timeOnly,                  
+        estimated_duration: formDuration * 60, 
       })
-
+      
       setShowScheduleForm(false)
       setFormTaskId('')
       setFormStartTime('09:00')
       setFormDuration(60)
+      
       await fetchMonthData(currentYear, currentMonth)
-    } catch {
+    } catch (error) {
+      console.error("Lỗi tạo lịch hẹn:", error);
+      alert("Không thể tạo lịch hẹn, hãy kiểm tra Console F12!");
     } finally {
       setSubmitting(false)
     }
@@ -154,7 +164,7 @@ export default function CalendarPage() {
 
   const selectedDateEntries = selectedDate ? (entriesByDate[selectedDate] || []) : []
   const selectedDateScheduled = selectedDate ? (scheduledByDate[selectedDate] || []) : []
-
+  
   const formattedSelectedDate = selectedDate
     ? format(new Date(selectedDate + 'T00:00:00'), 'EEEE, dd/MM/yyyy')
     : ''
@@ -189,6 +199,7 @@ export default function CalendarPage() {
           const isTodayDate = isToday(date)
           const isSelected = dateStr === selectedDate
 
+          // Hiện tối đa 3 chấm tròn màu (mỗi màu = 1 công việc)
           const uniqueColors = [...new Set(dayEntries.map(e => getTaskColor(e.task_id)))].slice(0, 3)
           const hasScheduled = dayScheduled.length > 0
 
@@ -286,20 +297,31 @@ export default function CalendarPage() {
           ) : (
             <ul className={styles.scheduledList}>
               {selectedDateScheduled.map(item => (
-                <li key={item.id} className={`${styles.scheduledItem} ${item.completed ? styles.completed : ''}`}>
+                <li key={item.id} className={`${styles.scheduledItem} ${item.is_completed ? styles.completed : ''}`}>
                   {/* Checkbox đánh dấu hoàn thành */}
                   <input
                     type="checkbox"
                     className={styles.scheduledCheckbox}
-                    checked={!!item.completed}
+                    checked={!!item.is_completed}
                     onChange={() => handleToggleComplete(item)}
                     aria-label="Đánh dấu hoàn thành"
                   />
                   <div className={styles.scheduledInfo}>
                     <span className={styles.scheduledTaskName}>{getTaskTitle(item.task_id)}</span>
                     <span className={styles.scheduledTime}>
-                      {item.start_time?.slice(11, 16)}
-                      {item.estimated_duration ? ` (${Math.floor(item.estimated_duration / 60)}h${item.estimated_duration % 60 ? `${item.estimated_duration % 60}p` : ''})` : ''}
+                      {/* Cắt chuỗi start_time để lấy định dạng HH:mm từ 09:00:00 */}
+                      {' '}
+                      {item.start_time?.slice(0, 5)}
+                      
+                      {/* Chuyển đổi giây thành giờ và phút để hiển thị */}
+                      {item.estimated_duration ? (() => {
+                        const totalMins = Math.floor(item.estimated_duration / 60);
+                        const h = Math.floor(totalMins / 60);
+                        const m = totalMins % 60;
+                        if (h > 0 && m > 0) return ` (${h}h${m}p)`;
+                        if (h > 0) return ` (${h}h)`;
+                        return ` (${m}p)`;
+                      })() : ''}
                     </span>
                   </div>
                   <button
