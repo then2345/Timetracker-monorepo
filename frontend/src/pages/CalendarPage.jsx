@@ -6,10 +6,10 @@ import { getCalendarDays, getMonthName, formatDate, groupByDate } from '../utils
 import { format, isToday } from 'date-fns'
 import styles from './CalendarPage.module.css'
 
-const WEEKDAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']
+const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
 const DURATION_OPTIONS = [
-  { label: '30p', minutes: 30 },
+  { label: '30m', minutes: 30 },
   { label: '1h', minutes: 60 },
   { label: '1h30', minutes: 90 },
   { label: '2h', minutes: 120 },
@@ -51,7 +51,7 @@ export default function CalendarPage() {
       const [entryList, scheduledList] = await Promise.all([
         timeEntry.listRange(token, from, to),
         scheduledTask.listRange(token, from, to),
-      ])
+    ])
       setEntries(entryList)
       setScheduled(scheduledList)
     } catch {
@@ -106,7 +106,7 @@ export default function CalendarPage() {
   }
 
   function getTaskTitle(taskId) {
-    return tasks.find(t => t.id === taskId)?.title || 'Không rõ'
+    return tasks.find(t => t.id === taskId)?.title || 'Unknown'
   }
 
   function getTaskColor(taskId) {
@@ -124,7 +124,7 @@ export default function CalendarPage() {
   }
 
   async function handleDeleteScheduled(id) {
-    if (!confirm('Bạn có chắc muốn xóa lịch hẹn này?')) return
+    if (!confirm('Are you sure you want to delete this scheduled task?')) return
     try {
       await scheduledTask.delete(token, id)
       setScheduled(prev => prev.filter(s => s.id !== id))
@@ -155,8 +155,8 @@ export default function CalendarPage() {
       
       await fetchMonthData(currentYear, currentMonth)
     } catch (error) {
-      console.error("Lỗi tạo lịch hẹn:", error);
-      alert("Không thể tạo lịch hẹn, hãy kiểm tra Console F12!");
+      console.error("Error creating scheduled task:", error);
+      alert("Could not create scheduled task, check Console (F12)!");
     } finally {
       setSubmitting(false)
     }
@@ -171,26 +171,26 @@ export default function CalendarPage() {
 
   return (
     <div className={styles.page}>
-      {/* Điều hướng tháng */}
+      {/* Month navigation */}
       <div className={styles.monthNav}>
-        <button className={styles.navBtn} onClick={goToPrevMonth} aria-label="Tháng trước">&#8249;</button>
+        <button className={styles.navBtn} onClick={goToPrevMonth} aria-label="Previous month">&#8249;</button>
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)' }}>
           <span className={styles.monthTitle}>
             {getMonthName(currentMonth)}, {currentYear}
           </span>
-          <button className={styles.todayBtn} onClick={goToToday}>Hôm nay</button>
+          <button className={styles.todayBtn} onClick={goToToday}>Today</button>
         </div>
-        <button className={styles.navBtn} onClick={goToNextMonth} aria-label="Tháng sau">&#8250;</button>
+        <button className={styles.navBtn} onClick={goToNextMonth} aria-label="Next month">&#8250;</button>
       </div>
 
-      {/* Tiêu đề các ngày trong tuần */}
+      {/* Weekday headers */}
       <div className={styles.weekdayRow}>
         {WEEKDAYS.map(day => (
           <div key={day} className={styles.weekdayCell}>{day}</div>
         ))}
       </div>
 
-      {/* Lưới lịch - 42 ô (6 hàng x 7 cột) */}
+      {/* Calendar grid - 42 cells (6 rows x 7 cols) */}
       <div className={styles.calendarGrid}>
         {calendarDays.map(({ date, isCurrentMonth }, idx) => {
           const dateStr = formatDate(date)
@@ -199,7 +199,7 @@ export default function CalendarPage() {
           const isTodayDate = isToday(date)
           const isSelected = dateStr === selectedDate
 
-          // Hiện tối đa 3 chấm tròn màu (mỗi màu = 1 công việc)
+          // Show max 3 colored dots (each color = 1 task)
           const uniqueColors = [...new Set(dayEntries.map(e => getTaskColor(e.task_id)))].slice(0, 3)
           const hasScheduled = dayScheduled.length > 0
 
@@ -211,11 +211,11 @@ export default function CalendarPage() {
             >
               <div className={styles.dayNumber}>{date.getDate()}</div>
               <div className={styles.dayIndicators}>
-                {/* Chấm tròn = có bản ghi thời gian */}
+                {/* Dot = has time entry */}
                 {uniqueColors.map((color, ci) => (
                   <span key={ci} className={styles.entryDot} style={{ background: color }} />
                 ))}
-                {/* Gạch ngang = có lịch hẹn */}
+                {/* Dash = has scheduled task */}
                 {hasScheduled && <span className={styles.scheduledDash} />}
               </div>
             </div>
@@ -223,30 +223,30 @@ export default function CalendarPage() {
         })}
       </div>
 
-      {/* Bảng chi tiết ngày đã chọn */}
+      {/* Selected date panel */}
       {selectedDate && (
         <div className={styles.dayPanel}>
           <div className={styles.dayPanelTitle}>
             <span>{formattedSelectedDate}</span>
             <button className={styles.addBtn} onClick={() => setShowScheduleForm(f => !f)}>
-              {showScheduleForm ? 'Hủy' : '+ Lịch hẹn mới'}
+              {showScheduleForm ? 'Cancel' : '+ New Schedule'}
             </button>
           </div>
 
-          {/* Form tạo lịch hẹn */}
+          {/* Create schedule form */}
           {showScheduleForm && (
             <form className={styles.scheduleForm} onSubmit={handleCreateScheduled}>
               <div className={styles.formField}>
-                <label>Công việc</label>
+                <label>Task</label>
                 <select value={formTaskId} onChange={e => setFormTaskId(e.target.value)} required>
-                  <option value="">-- Chọn --</option>
+                  <option value="">-- Select --</option>
                   {tasks.map(t => (
                     <option key={t.id} value={t.id}>{t.title}</option>
                   ))}
                 </select>
               </div>
               <div className={styles.formField}>
-                <label>Thời gian bắt đầu</label>
+                <label>Start time</label>
                 <input
                   type="time"
                   value={formStartTime}
@@ -255,7 +255,7 @@ export default function CalendarPage() {
                 />
               </div>
               <div className={styles.formField}>
-                <label>Thời lượng dự kiến</label>
+                <label>Estimated duration</label>
                 <select value={formDuration} onChange={e => setFormDuration(Number(e.target.value))}>
                   {DURATION_OPTIONS.map(opt => (
                     <option key={opt.minutes} value={opt.minutes}>{opt.label}</option>
@@ -263,18 +263,18 @@ export default function CalendarPage() {
                 </select>
               </div>
               <button type="submit" className={styles.submitBtn} disabled={submitting || !formTaskId}>
-                {submitting ? 'Đang lưu...' : 'Thêm lịch'}
+                {submitting ? 'Saving...' : 'Add Schedule'}
               </button>
               <button type="button" className={styles.cancelFormBtn} onClick={() => setShowScheduleForm(false)}>
-                Hủy
+                Cancel
               </button>
             </form>
           )}
 
-          {/* Danh sách bản ghi thời gian */}
-          <div className={styles.sectionTitle}>Bảng giờ ({selectedDateEntries.length})</div>
+          {/* Time entries list */}
+          <div className={styles.sectionTitle}>Time entries ({selectedDateEntries.length})</div>
           {selectedDateEntries.length === 0 ? (
-            <p className={styles.empty}>Không có bản ghi nào</p>
+            <p className={styles.empty}>No entries found</p>
           ) : (
             <ul className={styles.entryList}>
               {selectedDateEntries.map(entry => (
@@ -290,46 +290,46 @@ export default function CalendarPage() {
             </ul>
           )}
 
-          {/* Danh sách lịch hẹn */}
-          <div className={styles.sectionTitle}>Lịch hẹn ({selectedDateScheduled.length})</div>
+          {/* Scheduled tasks list */}
+          <div className={styles.sectionTitle}>Scheduled Tasks ({selectedDateScheduled.length})</div>
           {selectedDateScheduled.length === 0 ? (
-            <p className={styles.empty}>Không có lịch hẹn nào</p>
+            <p className={styles.empty}>No scheduled tasks found</p>
           ) : (
             <ul className={styles.scheduledList}>
               {selectedDateScheduled.map(item => (
                 <li key={item.id} className={`${styles.scheduledItem} ${item.is_completed ? styles.completed : ''}`}>
-                  {/* Checkbox đánh dấu hoàn thành */}
+                  {/* Checkbox to mark complete */}
                   <input
                     type="checkbox"
                     className={styles.scheduledCheckbox}
                     checked={!!item.is_completed}
                     onChange={() => handleToggleComplete(item)}
-                    aria-label="Đánh dấu hoàn thành"
+                    aria-label="Mark as completed"
                   />
                   <div className={styles.scheduledInfo}>
                     <span className={styles.scheduledTaskName}>{getTaskTitle(item.task_id)}</span>
                     <span className={styles.scheduledTime}>
-                      {/* Cắt chuỗi start_time để lấy định dạng HH:mm từ 09:00:00 */}
+                      {/* Slice start_time to get HH:mm format from 09:00:00 */}
                       {' '}
                       {item.start_time?.slice(0, 5)}
                       
-                      {/* Chuyển đổi giây thành giờ và phút để hiển thị */}
+                      {/* Convert seconds to hours and mins for display */}
                       {item.estimated_duration ? (() => {
                         const totalMins = Math.floor(item.estimated_duration / 60);
                         const h = Math.floor(totalMins / 60);
                         const m = totalMins % 60;
-                        if (h > 0 && m > 0) return ` (${h}h${m}p)`;
+                        if (h > 0 && m > 0) return ` (${h}h${m}m)`;
                         if (h > 0) return ` (${h}h)`;
-                        return ` (${m}p)`;
+                        return ` (${m}m)`;
                       })() : ''}
                     </span>
                   </div>
                   <button
                     className={styles.scheduledDeleteBtn}
                     onClick={() => handleDeleteScheduled(item.id)}
-                    aria-label="Xóa lịch hẹn"
+                    aria-label="Delete scheduled task"
                   >
-                    Xóa
+                    Delete
                   </button>
                 </li>
               ))}

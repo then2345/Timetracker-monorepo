@@ -23,7 +23,7 @@ router.get('/', async (req, res) => {
     }
 
     if (!date) {
-      return res.status(400).json({ error: 'Thiếu tham số date' })
+      return res.status(400).json({ error: 'Missing date parameter' })
     }
 
     const [rows] = await pool.execute(
@@ -36,7 +36,7 @@ router.get('/', async (req, res) => {
     )
     res.json(rows)
   } catch {
-    res.status(500).json({ error: 'Lỗi server' })
+    res.status(500).json({ error: 'Internal server error' })
   }
 })
 
@@ -45,7 +45,7 @@ router.post('/', async (req, res) => {
     const { task_id, scheduled_date, start_time, estimated_duration } = req.body
 
     if (!task_id || !scheduled_date) {
-      return res.status(400).json({ error: 'Thiếu task_id hoặc scheduled_date' })
+      return res.status(400).json({ error: 'Missing task_id or scheduled_date' })
     }
 
      const [result] = await pool.execute(
@@ -62,7 +62,7 @@ const [rows] = await pool.execute(
     )
     res.status(201).json(rows[0])
   } catch {
-    res.status(500).json({ error: 'Lỗi server' })
+    res.status(500).json({ error: 'Internal server error' })
   }
 })
 
@@ -73,7 +73,7 @@ router.put('/:id', async (req, res) => {
       [req.params.id, req.user.id]
     )
     if (existing.length === 0) {
-      return res.status(404).json({ error: 'Không tìm thấy lịch hẹn' })
+      return res.status(404).json({ error: 'Scheduled task not found' })
     }
 
     const { is_completed, start_time, estimated_duration } = req.body
@@ -97,7 +97,7 @@ router.put('/:id', async (req, res) => {
     )
     res.json(rows[0])
   } catch {
-    res.status(500).json({ error: 'Lỗi server' })
+    res.status(500).json({ error: 'Internal server error' })
   }
 })
 
@@ -108,13 +108,13 @@ router.delete('/:id', async (req, res) => {
       [req.params.id, req.user.id]
     )
     if (existing.length === 0) {
-      return res.status(404).json({ error: 'Không tìm thấy lịch hẹn' })
+      return res.status(404).json({ error: 'Scheduled task not found' })
     }
 
     await pool.execute('DELETE FROM scheduled_tasks WHERE id = ?', [req.params.id])
-    res.json({ message: 'Đã xóa lịch hẹn' })
+    res.json({ message: 'Scheduled task deleted' })
   } catch {
-    res.status(500).json({ error: 'Lỗi server' })
+    res.status(500).json({ error: 'Internal server error' })
   }
 })
 

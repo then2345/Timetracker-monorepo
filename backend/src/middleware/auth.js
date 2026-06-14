@@ -5,7 +5,7 @@ export function authMiddleware(req, res, next) {
   const header = req.headers.authorization
 
   if (!header?.startsWith('Bearer ')) {
-    return res.status(401).json({ error: 'Chưa đăng nhập' })
+    return res.status(401).json({ error: 'Unauthorized' })
   }
 
   try {
@@ -13,6 +13,6 @@ export function authMiddleware(req, res, next) {
     req.user = jwt.verify(token, process.env.JWT_SECRET)
     next()
   } catch {
-    res.status(401).json({ error: 'Token không hợp lệ' })
+    res.status(401).json({ error: 'Invalid token' })
   }
 }

@@ -71,14 +71,13 @@ export default function TimerPage() {
         date: todayDate()
       })
       setActiveEntryId(entry.id)
-      timer.start(0) // Bắt đầu đếm từ 0
+      timer.start(0) // Start counting from 0
     } catch (err) {
-      if (err.status === 409) alert('Bạn đã có bản ghi đang chạy')
+      if (err.status === 409) alert('You already have a running timer')
     } finally {
       setStarting(false)
     }
   }
-
 
   async function handleStop() {
     if (!activeEntryId) return
@@ -90,28 +89,28 @@ export default function TimerPage() {
     setTodayEntries(entries)
   }
 
-  const getTaskTitle = (taskId) => tasks.find(t => t.id === taskId)?.title || 'Không rõ'
+  const getTaskTitle = (taskId) => tasks.find(t => t.id === taskId)?.title || 'Unknown'
   const getTaskColor = (taskId) => tasks.find(t => t.id === taskId)?.color || '#6C757D'
 
   return (
     <div className={styles.page}>
       <div className={styles.timerSection}>
-        {/* Dòng chọn công việc */}
+        {/* Task selection row */}
         <div className={styles.taskRow}>
           <select
             className={styles.taskSelect}
             value={selectedTaskId}
             onChange={e => setSelectedTaskId(e.target.value)}
-            disabled={timer.isRunning}  // Không đổi công việc khi đang chạy
+            disabled={timer.isRunning}  // Do not change task while running
           >
-            <option value="">-- Chọn công việc --</option>
+            <option value="">-- Select a task --</option>
             {tasks.map(t => (
               <option key={t.id} value={t.id}>
                 {t.title}
               </option>
             ))}
           </select>
-          {/* Nút "+" để tạo nhanh công việc mới */}
+          {/* "+" button to quick create new task */}
           {!timer.isRunning && (
             <button className={styles.quickBtn} onClick={() => setShowQuickForm(f => !f)}>
               {showQuickForm ? 'X' : '+'}
@@ -119,18 +118,18 @@ export default function TimerPage() {
           )}
         </div>
 
-        {/* Form tạo nhanh công việc */}
+        {/* Quick create task form */}
         {showQuickForm && (
           <form className={styles.quickForm} onSubmit={handleQuickCreate}>
             <input
               type="text"
               value={quickTitle}
               onChange={e => setQuickTitle(e.target.value)}
-              placeholder="Tên công việc mới..."
+              placeholder="New task name..."
               className={styles.quickInput}
               required
             />
-            {/* Chọn màu cho công việc */}
+            {/* Select color for task */}
             <div className={styles.colorRow}>
               {COLORS.map(c => (
                 <button
@@ -141,45 +140,45 @@ export default function TimerPage() {
                 />
               ))}
             </div>
-            <button type="submit" className={styles.quickSave}>Tạo & chọn</button>
+            <button type="submit" className={styles.quickSave}>Create & Select</button>
           </form>
         )}
 
-        {/* Hiển thị đồng hồ đếm */}
+        {/* Display timer */}
         <div className={`${styles.timerDisplay} ${timer.isRunning ? styles.running : ''}`}>
           {formatTime(timer.seconds)}
         </div>
 
-        {/* Nút bắt đầu / dừng */}
+        {/* Start / Stop button */}
         {timer.isRunning ? (
-          <button className={styles.stopBtn} onClick={handleStop}>Dừng lại</button>
+          <button className={styles.stopBtn} onClick={handleStop}>Stop</button>
         ) : (
           <button className={styles.startBtn} onClick={handleStart}
             disabled={!selectedTaskId || starting}>
-            {starting ? 'Đang bắt đầu...' : 'Bắt đầu'}
+            {starting ? 'Starting...' : 'Start'}
           </button>
         )}
       </div>
 
-      {/* Danh sách bản ghi trong ngày */}
+      {/* List of daily records */}
       <div className={styles.logSection}>
-        <h3 className={styles.logTitle}>Hôm nay</h3>
+        <h3 className={styles.logTitle}>Today</h3>
         {todayEntries.length === 0 ? (
-          <p className={styles.empty}>Chưa có bản ghi nào</p>
+          <p className={styles.empty}>No records yet</p>
         ) : (
           <ul className={styles.logList}>
-            {/* Chỉ hiện bản ghi đã kết thúc (có end_time) */}
+            {/* Only show finished records (with end_time) */}
             {todayEntries.filter(e => e.end_time).map(entry => (
               <li key={entry.id} className={styles.logItem}>
-                {/* Chấm tròn màu của công việc */}
+                {/* Task color dot */}
                 <span className={styles.dot} style={{ background: getTaskColor(entry.task_id) }} />
-                {/* Tên công việc */}
+                {/* Task name */}
                 <span className={styles.logTask}>{entry.task_title || getTaskTitle(entry.task_id)}</span>
-                {/* Khoảng thời gian (VD: 09:00 - 10:30) */}
+                {/* Time range (e.g., 09:00 - 10:30) */}
                 <span className={styles.logTime}>
                   {entry.start_time?.slice(11, 16)} - {entry.end_time?.slice(11, 16)}
                 </span>
-                {/* Thời lượng (VD: 1h 30m) */}
+                {/* Duration (e.g., 1h 30m) */}
                 <span className={styles.logDuration}>{formatDuration(entry.duration)}</span>
               </li>
             ))}

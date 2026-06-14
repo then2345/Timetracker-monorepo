@@ -33,7 +33,7 @@ router.get('/', async (req, res) => {
     )
     res.json(rows)
   } catch {
-    res.status(500).json({ error: 'Lỗi server' })
+    res.status(500).json({ error: 'Internal server error' })
   }
 })
 
@@ -91,7 +91,7 @@ router.get('/stats', async (req, res) => {
 
     res.json({ totalSeconds, byTask, byDay, activeEntry: active[0] || null })
   } catch {
-    res.status(500).json({ error: 'Lỗi server' })
+    res.status(500).json({ error: 'Internal server error' })
   }
 })
 
@@ -99,9 +99,8 @@ router.post('/', async (req, res) => {
   try {
     const { task_id, start_time, date, description } = req.body
 
-
     if (!start_time || !date) {
-      return res.status(400).json({ error: 'Thiếu start_time hoặc date' })
+      return res.status(400).json({ error: 'Missing start_time or date' })
     }
 
     const [active] = await pool.execute(
@@ -109,7 +108,7 @@ router.post('/', async (req, res) => {
       [req.user.id]
     )
     if (active.length > 0) {
-      return res.status(409).json({ error: 'Bạn đã có bản ghi đang chạy' })
+      return res.status(409).json({ error: 'You already have an active entry' })
     }
 
     const [result] = await pool.execute(
@@ -120,7 +119,7 @@ router.post('/', async (req, res) => {
     const [rows] = await pool.execute('SELECT * FROM time_entries WHERE id = ?', [result.insertId])
     res.status(201).json(rows[0])
   } catch (err) {
-    res.status(500).json({ error: 'Lỗi server' })
+    res.status(500).json({ error: 'Internal server error' })
   }
 })
 
@@ -131,12 +130,11 @@ router.put('/:id', async (req, res) => {
       [req.params.id, req.user.id]
     )
     if (existing.length === 0) {
-      return res.status(404).json({ error: 'Không tìm thấy bản ghi' })
+      return res.status(404).json({ error: 'Entry not found' })
     }
 
     const { end_time, description } = req.body
     const entry = existing[0]
-
 
     let duration = entry.duration
     if (end_time && entry.start_time) {
@@ -151,7 +149,7 @@ router.put('/:id', async (req, res) => {
     const [rows] = await pool.execute('SELECT * FROM time_entries WHERE id = ?', [req.params.id])
     res.json(rows[0])
   } catch {
-    res.status(500).json({ error: 'Lỗi server' })
+    res.status(500).json({ error: 'Internal server error' })
   }
 })
 
@@ -162,12 +160,12 @@ router.delete('/:id', async (req, res) => {
       [req.params.id, req.user.id]
     )
     if (existing.length === 0) {
-      return res.status(404).json({ error: 'Không tìm thấy bản ghi' })
+      return res.status(404).json({ error: 'Entry not found' })
     }
     await pool.execute('DELETE FROM time_entries WHERE id = ?', [req.params.id])
-    res.json({ message: 'Đã xóa bản ghi' })
+    res.json({ message: 'Entry deleted' })
   } catch {
-    res.status(500).json({ error: 'Lỗi server' })
+    res.status(500).json({ error: 'Internal server error' })
   }
 })
 

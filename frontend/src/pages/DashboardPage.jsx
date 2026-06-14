@@ -3,14 +3,14 @@ import { useAuth } from '../context/AuthContext.jsx'
 import { timeEntry } from '../services/api.js'
 import { formatDuration } from '../utils/format-time.js'
 import {
-  BarChart, Bar, XAxis, YAxis, Tooltip,        // Biểu đồ cột
-  ResponsiveContainer, PieChart, Pie, Cell,      // Biểu đồ tròn
+  BarChart, Bar, XAxis, YAxis, Tooltip,        // Bar chart
+  ResponsiveContainer, PieChart, Pie, Cell,      // Pie chart
 } from 'recharts'
 import styles from './DashboardPage.module.css'
 
 const COLORS = ['#4361EE', '#06D6A0', '#EF476F', '#FFD166', '#118AB2', '#073B4C', '#8338EC', '#FB5607']
 
-const DAY_LABELS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7']
+const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
 function computeStreak(byDay) {
   if (!byDay || byDay.length === 0) return 0
@@ -23,8 +23,8 @@ function computeStreak(byDay) {
   return streak
 }
 
-function barTooltipFmt(v) { return [`${v}h`, 'Thời gian'] }
-function pieTooltipFmt(v) { return [`${v}h`, 'Thời gian'] }
+function barTooltipFmt(v) { return [`${v}h`, 'Time'] }
+function pieTooltipFmt(v) { return [`${v}h`, 'Time'] }
 
 export default function DashboardPage() {
   const { token } = useAuth()
@@ -35,15 +35,15 @@ export default function DashboardPage() {
     if (!token) return
     timeEntry.stats(token, 'week')
       .then(setStats)
-      .catch(err => setError(err.message || 'Không tải được thống kê'))
+      .catch(err => setError(err.message || 'Failed to load statistics'))
   }, [token])
 
   return (
     <div className={styles.page}>
-      <h2 className={styles.pageTitle}>Thống kê</h2>
+      <h2 className={styles.pageTitle}>Statistics</h2>
 
       {error && <p className={styles.empty}>{error}</p>}
-      {!stats && !error && <p className={styles.loading}>Đang tải thống kê...</p>}
+      {!stats && !error && <p className={styles.loading}>Loading statistics...</p>}
       {stats && <StatsContent stats={stats} />}
     </div>
   )
@@ -64,20 +64,20 @@ function StatsContent({ stats }) {
   }))
 
   const pieData = (stats.byTask || []).map(t => ({
-    name: t.taskName || t.task_name || 'Khác',
+    name: t.taskName || t.task_name || 'Other',
     value: Math.round((t.totalSeconds / 3600) * 100) / 100,
   }))
 
   const kpis = [
-    { label: 'Hôm nay', value: formatDuration(todaySeconds) },
-    { label: 'Tuần này', value: formatDuration(weekSeconds) },
-    { label: 'Trung bình/ngày', value: formatDuration(avgSeconds) },
-    { label: 'Chuỗi ngày', value: `${streak} ngày` },
+    { label: 'Today', value: formatDuration(todaySeconds) },
+    { label: 'This Week', value: formatDuration(weekSeconds) },
+    { label: 'Daily Average', value: formatDuration(avgSeconds) },
+    { label: 'Streak', value: `${streak} days` },
   ]
 
   return (
     <>
-      {/* Hàng 4 ô KPI */}
+      {/* KPI 4-card grid */}
       <div className={styles.kpiGrid}>
         {kpis.map(kpi => (
           <div key={kpi.label} className={styles.kpiCard}>
@@ -87,11 +87,11 @@ function StatsContent({ stats }) {
         ))}
       </div>
 
-      {/* Hai biểu đồ: cột (trái) + tròn (phải) */}
+      {/* Two charts: Bar (left) + Pie (right) */}
       <div className={styles.chartsGrid}>
-        {/* Biểu đồ cột - giờ theo ngày */}
+        {/* Bar chart - hours by day */}
         <div className={styles.chartCard}>
-          <h3 className={styles.chartTitle}>Giờ theo ngày</h3>
+          <h3 className={styles.chartTitle}>Hours by Day</h3>
           {barData.length > 0 ? (
             <div className={styles.chartContainer}>
               <ResponsiveContainer width="100%" height="100%">
@@ -104,13 +104,13 @@ function StatsContent({ stats }) {
               </ResponsiveContainer>
             </div>
           ) : (
-            <p className={styles.empty}>Chưa có dữ liệu</p>
+            <p className={styles.empty}>No data available</p>
           )}
         </div>
 
-        {/* Biểu đồ tròn - giờ theo công việc */}
+        {/* Pie chart - hours by task */}
         <div className={styles.chartCard}>
-          <h3 className={styles.chartTitle}>Giờ theo công việc</h3>
+          <h3 className={styles.chartTitle}>Hours by Task</h3>
           {pieData.length > 0 ? (
             <>
               <div className={styles.pieContainer}>
@@ -118,10 +118,10 @@ function StatsContent({ stats }) {
                   <PieChart>
                     <Pie
                       data={pieData} cx="50%" cy="50%"
-                      innerRadius={50} outerRadius={90}  // Donut chart (tròn rỗng giữa)
+                      innerRadius={50} outerRadius={90}  // Donut chart
                       paddingAngle={2} dataKey="value"
                     >
-                      {/* Màu khác nhau cho mỗi đoạn */}
+                      {/* Different color for each segment */}
                       {pieData.map((_, i) => (
                         <Cell key={i} fill={COLORS[i % COLORS.length]} />
                       ))}
@@ -130,7 +130,7 @@ function StatsContent({ stats }) {
                   </PieChart>
                 </ResponsiveContainer>
               </div>
-              {/* Chú thích (legend) */}
+              {/* Legend */}
               <ul className={styles.legend}>
                 {pieData.map((item, i) => (
                   <li key={item.name} className={styles.legendItem}>
@@ -141,7 +141,7 @@ function StatsContent({ stats }) {
               </ul>
             </>
           ) : (
-            <p className={styles.empty}>Chưa có dữ liệu</p>
+            <p className={styles.empty}>No data available</p>
           )}
         </div>
       </div>

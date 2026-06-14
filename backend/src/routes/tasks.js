@@ -13,7 +13,7 @@ router.get('/', async (req, res) => {
     )
     res.json(rows)
   } catch {
-    res.status(500).json({ error: 'Lỗi server' })
+    res.status(500).json({ error: 'Internal server error' })
   }
 })
 
@@ -22,7 +22,7 @@ router.post('/', async (req, res) => {
     const { title, description, color } = req.body
 
     if (!title?.trim()) {
-      return res.status(400).json({ error: 'Tên công việc không được để trống' })
+      return res.status(400).json({ error: 'Task title cannot be empty' })
     }
 
     const [result] = await pool.execute(
@@ -33,7 +33,7 @@ router.post('/', async (req, res) => {
     const [rows] = await pool.execute('SELECT * FROM tasks WHERE id = ?', [result.insertId])
     res.status(201).json(rows[0])
   } catch {
-    res.status(500).json({ error: 'Lỗi server' })
+    res.status(500).json({ error: 'Internal server error' })
   }
 })
 
@@ -46,7 +46,7 @@ router.put('/:id', async (req, res) => {
       [req.params.id, req.user.id]
     )
     if (existing.length === 0) {
-      return res.status(404).json({ error: 'Không tìm thấy công việc' })
+      return res.status(404).json({ error: 'Task not found' })
     }
 
     await pool.execute(
@@ -63,7 +63,7 @@ router.put('/:id', async (req, res) => {
     const [rows] = await pool.execute('SELECT * FROM tasks WHERE id = ?', [req.params.id])
     res.json(rows[0])
   } catch {
-    res.status(500).json({ error: 'Lỗi server' })
+    res.status(500).json({ error: 'Internal server error' })
   }
 })
 
@@ -74,12 +74,12 @@ router.delete('/:id', async (req, res) => {
       [req.params.id, req.user.id]
     )
     if (existing.length === 0) {
-      return res.status(404).json({ error: 'Không tìm thấy công việc' })
+      return res.status(404).json({ error: 'Task not found' })
     }
     await pool.execute('UPDATE tasks SET is_active = FALSE WHERE id = ?', [req.params.id])
-    res.json({ message: 'Đã xóa công việc' })
+    res.json({ message: 'Task deleted' })
   } catch {
-    res.status(500).json({ error: 'Lỗi server' })
+    res.status(500).json({ error: 'Internal server error' })
   }
 })
 

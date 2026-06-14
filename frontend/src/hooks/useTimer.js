@@ -1,13 +1,11 @@
-
-
 import { useState, useRef, useCallback, useEffect } from 'react'
 
 export function useTimer() {
-  const [seconds, setSeconds] = useState(0)       
-  const [isRunning, setIsRunning] = useState(false) 
+  const [seconds, setSeconds] = useState(0)
+  const [isRunning, setIsRunning] = useState(false)
 
-  const intervalRef = useRef(null)     
-  const startTimeRef = useRef(null)    
+  const intervalRef = useRef(null)
+  const startTimeRef = useRef(null)
 
   const start = useCallback((existingElapsed = 0) => {
     if (intervalRef.current) return
@@ -21,15 +19,13 @@ export function useTimer() {
     }, 1000)
   }, [])
 
-
   const stop = useCallback(() => {
     if (intervalRef.current) {
-      clearInterval(intervalRef.current) 
+      clearInterval(intervalRef.current)
       intervalRef.current = null
     }
     setIsRunning(false)
   }, [])
-
 
   const reset = useCallback(() => {
     stop()

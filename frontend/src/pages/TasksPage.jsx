@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react'
 import { useAuth } from '../context/AuthContext.jsx'
 import { task as taskApi } from '../services/api.js'
@@ -52,34 +51,34 @@ export default function TasksPage() {
   }
 
   async function handleDelete(id) {
-    if (!confirm('Bạn có chắc muốn xóa công việc này?')) return
+    if (!confirm('Are you sure you want to delete this task?')) return
     await taskApi.delete(token, id)
     loadTasks()
   }
 
   return (
     <div className={styles.page}>
-      {/* Tiêu đề + nút tạo mới */}
+      {/* Title + Add new button */}
       <div className={styles.header}>
-        <h2>Công việc</h2>
-        <button className={styles.addBtn} onClick={openAdd}>+ Thêm mới</button>
+        <h2>Tasks</h2>
+        <button className={styles.addBtn} onClick={openAdd}>+ Add New</button>
       </div>
 
-      {/* Form thêm/sửa công việc */}
+      {/* Add/Edit task form */}
       {showForm && (
         <form className={styles.form} onSubmit={handleSave}>
           <div className={styles.field}>
-            <label>Tên công việc</label>
+            <label>Task Name</label>
             <input type="text" value={title} onChange={e => setTitle(e.target.value)}
-              placeholder="VD: Học React" required />
+              placeholder="e.g., Learn React" required />
           </div>
           <div className={styles.field}>
-            <label>Mô tả</label>
+            <label>Description</label>
             <textarea value={description} onChange={e => setDescription(e.target.value)}
-              placeholder="Mô tả tùy ý (không bắt buộc)" rows={2} />
+              placeholder="Optional description" rows={2} />
           </div>
           <div className={styles.field}>
-            <label>Màu sắc</label>
+            <label>Color</label>
             <div className={styles.colorPicker}>
               {COLORS.map(c => (
                 <button key={c} type="button"
@@ -90,32 +89,32 @@ export default function TasksPage() {
             </div>
           </div>
           <div className={styles.formActions}>
-            <button type="submit" className={styles.saveBtn}>Lưu</button>
+            <button type="submit" className={styles.saveBtn}>Save</button>
             <button type="button" className={styles.cancelBtn}
-              onClick={() => setShowForm(false)}>Hủy</button>
+              onClick={() => setShowForm(false)}>Cancel</button>
           </div>
         </form>
       )}
 
-      {/* Danh sách công việc */}
+      {/* Task list */}
       <ul className={styles.taskList}>
         {tasks.map(t => (
           <li key={t.id} className={styles.taskCard}>
-            {/* Chấm tròn màu công việc */}
+            {/* Task color dot */}
             <span className={styles.dot} style={{ background: t.color }} />
-            {/* Thông tin công việc */}
+            {/* Task info */}
             <div className={styles.taskInfo}>
               <span className={styles.taskTitle}>{t.title}</span>
               {t.description && <span className={styles.taskDesc}>{t.description}</span>}
             </div>
-            {/* Nút hành động */}
+            {/* Action buttons */}
             <div className={styles.taskActions}>
-              <button onClick={() => openEdit(t)} className={styles.editBtn}>Sửa</button>
-              <button onClick={() => handleDelete(t.id)} className={styles.deleteBtn}>Xóa</button>
+              <button onClick={() => openEdit(t)} className={styles.editBtn}>Edit</button>
+              <button onClick={() => handleDelete(t.id)} className={styles.deleteBtn}>Delete</button>
             </div>
           </li>
         ))}
-        {tasks.length === 0 && <p className={styles.empty}>Chưa có công việc nào. Nhấn "Thêm mới" để bắt đầu.</p>}
+        {tasks.length === 0 && <p className={styles.empty}>No tasks yet. Click "+ Add New" to get started.</p>}
       </ul>
     </div>
   )
